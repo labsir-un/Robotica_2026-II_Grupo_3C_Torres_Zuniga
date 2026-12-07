@@ -94,21 +94,21 @@ En el T3 no hay una posición Home de fábrica como las del DX100: los encoders 
 - Se ejecuta con el comando `Home` o con el botón **Home** de **Robot Manager → Control Panel**.
 - Lo usual es que en el primer paso suba J3 (para no arrastrar la herramienta) y después se muevan J1, J2 y J4.
 
-En el laboratorio, el Home de trabajo es el punto **P0 "Home"** del archivo de puntos, al que el programa va con `Jump P0` al empezar y al terminar (función `IrReposo`): arriba del todo, con la ventosa lejos de la cubeta.
+En el laboratorio, Home es la posición con **todas las articulaciones en cero**: el brazo queda **extendido al máximo** sobre el eje X de la base, en el alcance máximo del robot y libre de obstáculos sobre la mesa de trabajo. El programa va a esa posición (punto **P0 "Home"**) con `Jump P0` al empezar y al terminar (función `IrReposo`).
 
 | | X | Y | Z | U |
 |---|---|---|---|---|
-| P0 Home | 0 mm | 150 mm | 0 mm | 0° |
+| P0 Home | 400 mm | 0 mm | 0 mm | 0° |
 
 | Articulación | Posición en Home |
 |---|---|
-| J1 | ≈ 39,0° |
-| J2 | ≈ 138,2° |
+| J1 | 0° |
+| J2 | 0° |
 | J3 | 0 mm (arriba del todo, el eje Z del T3 va de 0 hacia abajo) |
-| J4 | ≈ −177° (lo necesario para que U = 0°) |
+| J4 | 0° |
 
-- Los ángulos salen de la cinemática inversa del SCARA con los brazos de 225 y 175 mm. Hay dos soluciones (codo a un lado o al otro), pero solo una respeta el límite de ±132° del J1 en Home y en las cuatro esquinas de la cubeta; es la configuración en que se enseñaron los puntos (Righty). Se pueden confirmar en **Jog & Teach** con el modo **Joint**.
-- En Home el J2 está a 138°, casi en su límite de 141°. Por eso Home queda en el **radio mínimo de trabajo, 150 mm** (el teórico con J2 = 141° es 142 mm). El radio máximo es la suma de los brazos, **400 mm**.
+- Con J1 = J2 = 0° los dos brazos (225 y 175 mm) quedan alineados, así que el TCP está en el **radio máximo, 225 + 175 = 400 mm**, sobre el eje X de la base. Con J3 = 0 la herramienta está arriba del todo, lejos de la cubeta y de los huevos.
+- Es una pose fácil de reconocer y de repetir: no depende de la configuración del codo y se comprueba directamente en **Jog & Teach** con el modo **Joint**.
 
 > Resolución del encoder: J1 y J2 0.000439 °/pulso, J3 0.000799 mm/pulso y J4 0.005017 °/pulso, para pasar los pulsos de Home Config a grados y milímetros.
 
@@ -310,7 +310,7 @@ Como cada huevo usa celdas que el otro nunca pisa, **no pueden chocar** y entre 
 
 | Punto | Etiqueta | Celda | X | Y | Z |
 |---|---|---|---|---|---|
-| P0 | Home | Reposo | 0 | 150 | 0 |
+| P0 | Home | Reposo, brazo extendido | 400 | 0 | 0 |
 | P1 | Huevo1 | (1,1), inicio del huevo A | 120 | 150 | −120 |
 | P2 | esquina | (6,1), lado largo | −120 | 150 | −120 |
 | P3 | Huevo2 | (1,5), lado corto | 120 | 360 | −120 |
@@ -385,7 +385,7 @@ flowchart TD
 | Cubeta 6 × 5 | Al frente del robot, de x = −120 a 120 mm y de y = 150 a 360 mm (centros de las celdas extremas); columnas 1–6 hacia −X, filas 1–5 hacia +Y |
 | Huevo A | Celda (1,1) = P1 (120, 150) |
 | Huevo B | Celda (6,5), en diagonal a P1: (−120, 360) |
-| Home (P0) | (0, 150), a Z = 0, por encima de la fila 1 |
+| Home (P0) | (400, 0), a Z = 0: brazo extendido sobre el eje X, fuera de la cubeta |
 | PC con EPSON RC+ 7.0 | Fuera de las guardas, conectado por USB |
 
 > Zona de trabajo usada: entre 150 y 400 mm del eje del robot. Z de agarre −120 mm.
@@ -428,16 +428,10 @@ flowchart TD
 
 **Video de la práctica (canal oficial LabSIR):** *(pendiente)*
 
-| Video | Contenido |
-|---|---|
-| *(pendiente)* | Simulación en EPSON RC+ 7.0 de la trayectoria completa |
-| *(pendiente)* | Rutina de los huevos con salto de caballo en el T3-401S real |
-| *(pendiente)* | Gripper levantando un huevo |
-
 ## ✅ Conclusiones
 
 - El T3-401S es un SCARA de 4 ejes con el controlador integrado: frente al MH6 y el IRB 140 carga y alcanza mucho menos, pero es más rápido y más repetible en el plano, lo que lo hace ideal para pick and place de piezas pequeñas.
-- En el T3, Home es una posición de reposo que define el usuario, porque los encoders absolutos no necesitan buscar el origen al encender. En el laboratorio se usó el punto P0 (0, 150, 0), arriba del todo y en el radio mínimo de trabajo, con J2 cerca de su límite.
+- En el T3, Home es una posición de reposo que define el usuario, porque los encoders absolutos no necesitan buscar el origen al encender. En el laboratorio se usó la pose con todas las articulaciones en cero: el brazo extendido en (400, 0, 0), arriba del todo y libre de obstáculos sobre la mesa.
 - EPSON RC+ 7.0 cumple el papel del teach pendant: desde el Robot Manager se mueve el robot por articulaciones o en cartesiano, se ajusta la velocidad con Low/High y el paso con Jog Distance, y se enseñan los puntos.
 - El gripper de vacío del laboratorio, con eyector Venturi y una electroválvula accionada por una salida digital del robot, basta para mover huevos sin dañarlos. Aunque la ventosa queda a 68,4 mm del eje del J4, enseñar los puntos con la ventosa sobre el huevo y mantener U constante permitió trabajar con `Tool 0`.
 - Repartir un recorrido de caballo de esquina a esquina entre los dos huevos resuelve la restricción de la guía: cada huevo salta solo como caballo, se alternan, nunca coinciden y entre los dos cubren las 30 posiciones; el programa lo valida antes de mover el robot.
