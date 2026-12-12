@@ -1,0 +1,40 @@
+[INFO] [1796919202.186446431] [move_turtle]: move_turtle listo.
+Flechas  arriba/abajo: avanzar/retroceder   izquierda/derecha: girar
+s cuadrado | t triángulo | r reiniciar | p lápiz on/off
+a trayectoria automática | q detener todo | h ayuda
+Shift+D A T S J Z R: iniciales del grupo | Ctrl+C salir
+
+[INFO] [1796919211.981839810] [move_turtle]: Reiniciando la tortuga.
+[INFO] [1796919212.121623682] [move_turtle]: Listo: reinicio.
+[INFO] [1796919212.721088810] [move_turtle]: Lápiz desactivado.
+[INFO] [1796919215.021342827] [move_turtle]: Lápiz activado.
+[INFO] [1796919215.640372647] [move_turtle]: Dibujando cuadrado.
+[INFO] [1796919227.863523100] [move_turtle]: Listo: cuadrado.
+[INFO] [1796919228.402258435] [move_turtle]: Lápiz desactivado.
+[INFO] [1796919230.442813638] [move_turtle]: Lápiz activado.
+[INFO] [1796919231.042230151] [move_turtle]: Dibujando triángulo equilátero.
+[INFO] [1796919240.182572265] [move_turtle]: Listo: triángulo.
+[INFO] [1796919241.982196321] [move_turtle]: Reiniciando la tortuga.
+[INFO] [1796919242.121257074] [move_turtle]: Listo: reinicio.
+[INFO] [1796919242.702090159] [move_turtle]: Lápiz desactivado.
+[INFO] [1796919244.782012378] [move_turtle]: Lápiz activado.
+[INFO] [1796919245.382448535] [move_turtle]: Letra D en dibujo.
+[INFO] [1796919245.701533067] [move_turtle]: Letra A en cola.
+[INFO] [1796919246.023037238] [move_turtle]: Letra T en cola.
+[INFO] [1796919246.321700643] [move_turtle]: Letra S en cola.
+[INFO] [1796919289.041891321] [move_turtle]: Listo: letras.
+[INFO] [1796919289.582083984] [move_turtle]: Lápiz desactivado.
+[INFO] [1796919291.640723467] [move_turtle]: Lápiz activado.
+[INFO] [1796919292.263210311] [move_turtle]: Letra J en dibujo.
+[INFO] [1796919292.583879273] [move_turtle]: Letra S en cola.
+[INFO] [1796919292.881724429] [move_turtle]: Letra Z en cola.
+[INFO] [1796919293.200847640] [move_turtle]: Letra R en cola.
+[INFO] [1796919339.041052528] [move_turtle]: Listo: letras.
+[INFO] [1796919342.201493185] [move_turtle]: Reiniciando la tortuga.
+[INFO] [1796919342.342929649] [move_turtle]: Listo: reinicio.
+[INFO] [1796919342.921904707] [move_turtle]: Trayectoria automática por 30 s (q para detener).
+[INFO] [1796919372.940683311] [move_turtle]: Trayectoria automática terminada.
+[INFO] [1796919372.941603168] [move_turtle]: Listo: automática.
+[INFO] [1796919410.381522755] [move_turtle]: Tortuga detenida.
+[ros2run]: Received signal:  Interrupt
+[INFO] [1796919411.381177067] [move_turtle]: Cerrando move_turtle: tortuga detenida.

@@ -1,0 +1,4 @@
+[INFO] [1796919200.044889500] [turtle_follower]: Seguidor activo: turtle2 sigue a turtle1.
+[WARN] [1796919200.091920352] [turtle_follower]: Esperando el servicio /spawn de turtlesim...
+[INFO] [1796919200.161838155] [turtle_follower]: Tortuga turtle2 creada.
+[ros2run]: Received signal:  Interrupt
