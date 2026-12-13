@@ -58,9 +58,6 @@
 | [`guia/`](guia/) | Guía del laboratorio |
 
 
-> **Motor 4 (muñeca) fuera de servicio.** El servo de la muñeca responde en el bus cuando está quieto, pero al pedirle que se mueva da un tirón y deja de contestar (`[ID:004] TIME OUT` en el Dynamixel Wizard), así que el laboratorio se corre **sin moverlo**: `lab05.launch.py` (argumento `sin_muneca`, por defecto `true`) deja el ID 4 fuera de la lista del controlador, y el nodo `muneca_fija` publica la muñeca fija en `/joint_states` para que RViz y la cinemática sigan teniendo las cinco articulaciones. En [`limites.yaml`](ros2_ws/src/pincher_lab05/config/limites.yaml), `fijas_deg: {wrist: 0.0}` hace que el cliente imponga ese valor en todo lo que se envía, que la calibración, el movimiento individual y la sinusoide la salten, y que la cinemática inversa resuelva un brazo de tres grados de libertad (base, hombro y codo). Antes de trabajar, con la fuente apagada, se lleva la muñeca a mano a su posición central (cuenta 512, pinza alineada con el antebrazo) y se comprueba con `ros2 run pincher_lab05 leer_muneca`, que lee la posición del servo sin activar el torque (`--apagar-torque` lo apaga si quedó activo, `--guardar` escribe el ángulo leído en `fijas_deg` si no se puede centrar). Para volver a usarla: `sin_muneca:=false` y borrar `fijas_deg` del YAML.
-
-
 ## 📝 Desarrollo
 
 ### 1. Preparación
