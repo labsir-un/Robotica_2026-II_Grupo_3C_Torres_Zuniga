@@ -188,7 +188,7 @@ EPSON RC+ 7.0 es el entorno de desarrollo de los robots EPSON:
 
 | Aspecto | EPSON RC+ 7.0 | RoboDK | RobotStudio |
 |---|---|---|---|
-| Fabricante | EPSON | Independiente | ABB |
+| Fabricante | EPSON | Inde | ABB |
 | Robots | Solo EPSON (SCARA, 6 ejes, cartesianos) | Más de mil modelos de muchas marcas | Solo ABB |
 | Lenguaje | SPEL+ nativo | Programa genérico + post-procesador (o API en Python) | RAPID nativo |
 | Simulación | Simulador 3D del mismo entorno | Modelo cinemático propio | Controlador virtual con el RobotWare real |
@@ -426,7 +426,7 @@ flowchart TD
 
 ## 📷 Evidencias
 
-**Video de la práctica (canal oficial LabSIR):** *(pendiente)*
+**Video de la práctica (canal oficial LabSIR):** https://youtu.be/Ly5kn78QBWY
 
 ## ✅ Conclusiones
 
