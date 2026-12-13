@@ -1,0 +1,15 @@
+lineal:
+  vel_max_deg_s: 30.0
+  acel_max_deg_s2: 0.0
+  acel_inicial_deg_s2: 0.0
+  jerk_rms_deg_s3: 1.6579991334937414e-09
+cubica:
+  vel_max_deg_s: 45.0
+  acel_max_deg_s2: 45.0
+  acel_inicial_deg_s2: 45.0
+  jerk_rms_deg_s3: 15.887790123253362
+quintica:
+  vel_max_deg_s: 56.25
+  acel_max_deg_s2: 43.29990000000009
+  acel_inicial_deg_s2: 0.0
+  jerk_rms_deg_s3: 34.825913241698515

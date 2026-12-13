@@ -1,0 +1,10 @@
+tiempo_transicion_s: 1.5
+poses:
+- {nombre: reposo, q_deg: [0.0, 0.0, 0.0, 0.0, 0.0]}
+- {nombre: mirar_izq, q_deg: [45.0, -10.0, 20.0, 20.0, 0.0]}
+- {nombre: bajar_izq, q_deg: [45.0, 10.0, 20.0, 45.0, 40.0]}
+- {nombre: agarrar_izq, q_deg: [45.0, 10.0, 20.0, 45.0, -40.0]}
+- {nombre: subir, q_deg: [0.0, -15.0, 10.0, 0.0, -40.0]}
+- {nombre: mirar_der, q_deg: [-45.0, -10.0, 20.0, 20.0, -40.0]}
+- {nombre: bajar_der, q_deg: [-45.0, 10.0, 20.0, 45.0, -40.0]}
+- {nombre: soltar_der, q_deg: [-45.0, 10.0, 20.0, 45.0, 40.0]}
