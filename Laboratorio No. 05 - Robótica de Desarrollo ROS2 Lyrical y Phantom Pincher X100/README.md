@@ -448,7 +448,7 @@ El robot va al centro del puesto con x₀ hacia el frente. La zona de figuras (6
 
 - Capturas de RViz (configuraciones, trazado y coreografía): [`media/img/`](media/img/).
 - Gráficas: [`media/graficas/`](media/graficas/). Datos crudos (CSV) y resúmenes (YAML): [`datos_simulacion/`](datos_simulacion/).
-- Video del robot real en YouTube, con todas las actividades (inicia con la intro oficial de LabSIR [7]): **[enlace de YouTube]**
+- Video del robot real en YouTube, con todas las actividades: **[enlace de YouTube]**
 
 <p align="center"><img src="media/fotos/actividad04_terminal_individual.jpg" width="40%"><br><i>Actividad 4 con el robot real: cada orden con el ángulo pedido y el medido, los rechazos por límites seguros y la muñeca fija por el motor 4 dañado.</i></p>
 
