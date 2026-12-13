@@ -460,7 +460,7 @@ El robot va al centro del puesto con x₀ hacia el frente. La zona de figuras (6
 
 ### Janpier Sebastian Zuñiga Ramos
 
-**[pendiente: conclusiones individuales]**
+Lo que más me dejó este laboratorio fue ver la diferencia entre el modelo y el robot real. En simulación todo salía perfecto, pero en el LabSIR aparecieron cosas que ningún URDF muestra: el motor de la muñeca se trababa al moverse, el codo estaba montado a 90° de como lo tenía el modelo, y los límites reales eran bastante distintos a los que calculamos con las mallas. Tener el código organizado en ROS 2, con un cliente común que revisa límites y altura antes de mover, nos permitió adaptarnos sin reescribir todo: bastó con dejar la muñeca fija, agregar un desfase al codo y volver a verificar las trayectorias. Me quedo con que la cinemática y la simulación sirven para planear, pero siempre hay que medir el robot antes de confiar en el modelo.
 
 ## 📚 Referencias
 
