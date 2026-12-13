@@ -57,7 +57,6 @@
 | [`media/fotos/`](media/fotos/) | Fotos tomadas durante las pruebas en el LabSIR |
 | [`guia/`](guia/) | Guía del laboratorio |
 
-
 ## 📝 Desarrollo
 
 ### 1. Preparación
@@ -280,7 +279,7 @@ Parámetros DH estándar. Las variables $q_i$ son exactamente las de `/joint_sta
 | 3 | q₃ + 72,68° | 0 | 101,00 | 0° |
 | 4 | q₄ | 0 | 119,00 | 0° |
 
-con $L_e = \sqrt{L_2^2 + L_m^2}$ y $\gamma = \operatorname{atan2}(L_2, L_m) = 72{,}68°$ por el desfase del brazo. El TCP se define como $T_{tcp} = A_1A_2A_3A_4\,R_x(90°)$: su eje x apunta en la dirección de aproximación y su z hacia "arriba" de la pinza, de modo que en la postura de referencia el RPY no es singular. Se publica en TF como el marco `tcp` (hijo de `link4`). Resulta
+con $L_e = \sqrt{L_2^2 + L_m^2}$ y $\gamma = \mathrm{atan2}(L_2, L_m) = 72{,}68°$ por el desfase del brazo. El TCP se define como $T_{tcp} = A_1A_2A_3A_4\,R_x(90°)$: su eje x apunta en la dirección de aproximación y su z hacia "arriba" de la pinza, de modo que en la postura de referencia el RPY no es singular. Se publica en TF como el marco `tcp` (hijo de `link4`). Resulta
 
 $$r = L_e\cos(\gamma - q_2) + L_3\cos(q_2+q_3) + L_4\cos(q_2+q_3+q_4)$$
 $$x = r\cos q_1,\quad y = r\sin q_1,\quad z = d_1 + L_e\sin(\gamma - q_2) - L_3\sin(q_2+q_3) - L_4\sin(q_2+q_3+q_4)$$
@@ -294,9 +293,9 @@ La cinemática se validó contra el árbol del Xacro en 500 configuraciones alea
 
 Entrada $(x, y, z, \theta)$, con θ la inclinación de la herramienta respecto a la horizontal, medida en el plano vertical que contiene al punto (θ = 90° es vertical hacia abajo). Por desacople de la muñeca:
 
-$$q_1 = \operatorname{atan2}(y, x),\quad r = \sqrt{x^2+y^2},\quad r_w = r - L_4\cos\theta,\quad z_w = z - d_1 + L_4\sin\theta$$
+$$q_1 = \mathrm{atan2}(y, x),\quad r = \sqrt{x^2+y^2},\quad r_w = r - L_4\cos\theta,\quad z_w = z - d_1 + L_4\sin\theta$$
 $$\cos\delta = \frac{r_w^2 + z_w^2 - L_e^2 - L_3^2}{2L_eL_3},\qquad \delta = \pm\arccos(\cdot)$$
-$$\varphi_1 = \operatorname{atan2}(z_w, r_w) - \operatorname{atan2}(L_3\sin\delta,\ L_e + L_3\cos\delta)$$
+$$\varphi_1 = \mathrm{atan2}(z_w, r_w) - \mathrm{atan2}(L_3\sin\delta,\ L_e + L_3\cos\delta)$$
 $$q_2 = \gamma - \varphi_1,\qquad q_3 = -\delta - \gamma,\qquad q_4 = \theta - q_2 - q_3$$
 
 Los dos signos de δ son **codo arriba / codo abajo** (se clasifican por la posición real del codo respecto a la recta hombro–muñeca). Además existe la **rama trasera** $q_1 + \pi$, con $r \to -r$ y $\theta \to \pi - \theta$, por lo que hay hasta **cuatro soluciones**. El programa calcula todas, descarta las que violan límites o bajan de la altura mínima (explica por qué), informa *no alcanzable* si $|\cos\delta| > 1$ y ejecuta la válida más cercana a la configuración actual. En 2000 configuraciones aleatorias la configuración original siempre estuvo entre las cuatro soluciones (error de $5\cdot10^{-13}$).
