@@ -456,7 +456,9 @@ El robot va al centro del puesto con x₀ hacia el frente. La zona de figuras (6
 
 ### Daniel Alejandro Torres Sanabria
 
-**[pendiente: conclusiones individuales]**
+Me gustó la práctica, aunque gran parte del trabajo tuvo que realizarse en una PC de buenos recursos y configurar la conexión del robot mediante la librería Dynamixel y el adaptador USB a TTL para lograr la comunicación. Sin embargo, fue muy interesante ver el acople entre la simulación y el hardware físico, trabajando en conjunto y actualizándose constantemente. Asimismo, la aplicación de ROS 2 y la optimización de su versión Lyrical para algunas librerías respecto a Humble me parecieron un gran aporte que podré aplicar en otros proyectos.
+
+Como limitantes, tuvimos que el kit de pruebas no contaba con la tarjeta SD para ejecutar el trabajo directamente en el módulo Raspberry. Además, durante la calibración con Dynamixel Wizard, encontramos que el motor 4 se sobrecargaba sin razón aparente: tras realizar pruebas, bastaban uno o dos movimientos de este motor para desconectar todo el robot. Como resultado, tuvimos que realizar la práctica manteniendo fijo el motor 4, lo que repercutió en el trazado de figuras como el triángulo y el cuadrado, entre otras, haciendo que quedaran más alargadas de lo esperado.
 
 ### Janpier Sebastian Zuñiga Ramos
 
