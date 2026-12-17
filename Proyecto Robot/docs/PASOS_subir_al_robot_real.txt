@@ -1,0 +1,72 @@
+ESTACION 4 - SUBIR TODO AL IRB 140 REAL (IRC5_ABEL, RobotWare 5.15, 192.168.0.102)
+==================================================================================
+Todo sale de  Documents\RobotStudio\PF_Abel\RW515\
+NO restaurar copias de la simulacion en el robot real. Profe o monitor presente.
+
+0. ANTES DE TOCAR NADA
+   [ ] Cable Ethernet del PC al puerto LAN del IRC5. IP fija del PC:
+       192.168.0.100  mascara 255.255.255.0
+   [ ] En el FlexPendant real: ABB > System Info > Software options (Opciones de
+       software): debe estar  617-1 FlexPendant Interface. Sin ella la HMI no abre
+       (ver plan B al final).
+   [ ] Llave en MANUAL, paro de emergencia a mano.
+
+1. CONECTAR (RobotStudio)
+   1. Controlador > Anadir controlador > Anadir controlador... > IP 192.168.0.102
+      (o "Conexion rapida" si aparece IRC5_ABEL).
+   2. Controlador > Solicitar acceso de escritura -> aceptarlo en el FlexPendant.
+
+2. COPIA DE SEGURIDAD DEL ROBOT (obligatorio)
+   Controlador > Copia de seguridad > Crear copia de seguridad
+   Guardar en  RW515\Backups_real\IRC5_ABEL_antes_E4
+
+3. SENALES
+   1. Controlador > Sistema de E/S: anotar si ya existen DO_08 (pinza),
+      FWD_Conveyor y BWD_Conveyor (Lab 1). Si la pinza tiene otro nombre, anotarlo.
+   2. Configuracion > Cargar parametros > "Cargar instancias pero excluir duplicados":
+        EIO_Abel_RW5_real.cfg   (solo senales VIRTUALES nuevas: HMI_*, E3_*, P4_*, VIS_*,
+        CLS_*, E4_*; NO toca DI_01..06 / DO_01..06 de la tarjeta DSQC_652)
+   3. Reiniciar (arranque en caliente). Comprobar que aparecen HMI_START, HMI_PINZA, etc.
+
+4. PROGRAMA RAPID
+   1. RAPID > T_ROB1 > clic derecho > "Guardar programa como" (guarda lo que tenga
+      el robot, por si es de otro grupo).
+   2. T_ROB1 > Cargar programa > RW515\RAPID\PF_Abel.pgf
+      (o Cargar modulo uno a uno: MOD_Abel_Datos, MOD_Abel_IO, MOD_Abel_Main).
+   3. Pinza: MOD_Abel_IO linea 20  PERS string sSenalPinza := "DO_04";  (1 = cerrar).
+      Antes, comprobar en ABB > Inputs and Outputs que DO_04 mueve la electrovalvula.
+      Si es DO_05/DO_06 cambiar ese texto. "HMI_PINZA" = no mueve la pinza real.
+   4. Dejar  bSimulacion := TRUE  y  bSimVision := TRUE  (E3, P4 y vision simulados;
+      el robot SI se mueve). Aplicar y verificar que no haya errores.
+
+5. HMI EN EL FLEXPENDANT REAL
+   1. Controlador > FlexPendant > ScreenMaker > version 5.15.2005.
+   2. Abrir RW515\HMI_Abel\HMI_Abel.smk > Conectar > elegir IRC5_ABEL (el real).
+   3. Compilar > Implementar.  (Copia TpsViewHMI_Abel.dll y .gtpu.dll al HOME.)
+   4. Reiniciar en caliente. En el FlexPendant: ABB > "HMI Estacion 4".
+
+6. CALIBRAR (sin esto va a puntos equivocados)
+   1. TCP de tPinzaPVC: metodo de 4 puntos (Program Data > tooldata).
+   2. Work objects por 3 puntos: wobjFixture, wobjContenedores, wobjBanda.
+   3. Revisar jHomeAbel [0,-30,30,0,90,0] y jSobreContenedores [-70,-30,30,0,90,0]
+      con jogging: que no choquen con la banda, la columna ni el gabinete.
+
+7. PRIMERAS PRUEBAS
+   1. MANUAL, velocidad reducida, dispositivo de habilitacion presionado.
+      PP to Main > ejecutar paso a paso. En la HMI: receta > START.
+      Revisar HOME, fixture, las 3 cajas (APROBADO, RECHAZADO, REPROCESO) y la banda.
+   2. Probar STOP de la HMI (frena -> FAULT). Recuperar: Quitar STOP > RESET
+      (otra vez RESET si la pinza quedo cerrada).
+   3. Todo bien: AUTO con override 10-25 %, subir de a poco.
+   4. Al terminar: nueva copia de seguridad (IRC5_ABEL_con_E4).
+
+8. DESPUES (cuando haya hardware)
+   - E3 y P4 cableados: crear DI_07..DI_10 / DO_04..DO_06 en la tarjeta real
+     (-Unit/-UnitMap del profe), bSimulacion := FALSE, repetir pruebas en MANUAL.
+   - Camara: va en el extremo de la banda (lado del robot). La vision por
+     Node-RED no funciona con RW 5.15; seguir con bSimVision := TRUE hasta definir
+     otra via.
+
+PLAN B (si el robot no tiene 617-1)
+   (Abel SI tiene 617-1, verificado.) Si la app no abriera: ABB > Inputs and Outputs,
+   HMI_REC0/HMI_REC1 (receta), HMI_START=1 y luego 0; HMI_STOP, HMI_RESET, HMI_HOME.

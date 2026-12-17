@@ -1,0 +1,96 @@
+ESTACION 4 - ROBOTWARE 5.15 + HMI EN EL FLEXPENDANT (ScreenMaker / FlexPendant SDK)
+==================================================================================
+
+Por que cambia: el robot real IRC5_ABEL tiene RobotWare 5.15. El ABB IoT Gateway solo
+soporta RW 6 y 7, asi que la cadena IoT Gateway -> OPC UA -> Node-RED NO sirve con el
+robot real. La HMI pasa a ser una app ScreenMaker que corre en el FlexPendant
+(virtual en la simulacion, real en el laboratorio). Usa las mismas senales DI_01..DO_10,
+asi que el RAPID casi no cambia.
+
+Ya instalado en este PC (16/12/2026):
+  - RobotWare 5.15.4001 (media para RobotStudio)
+  - ABB Legacy FlexPendant SDK (incluye FlexPendant SDK 5.08 ... 5.15)
+
+Contenido de esta carpeta (PF_Abel\RW515):
+  HMI_Abel\HMI_Abel.smk           proyecto ScreenMaker (abrir este)
+  HMI_Abel\MainScreen.view        pantalla de la HMI
+  HMI_Abel\MainScreen.view.cs     el mismo codigo en C#, solo para leerlo
+  HMI_Abel\_generador\            script que regenera la pantalla (build_hmi.ps1)
+  RAPID\                          MOD_Abel_Datos/IO/Main + PF_Abel.pgf para RW 5.15
+  EIO_Abel_RW5_sim.cfg            todas las senales virtuales (controlador VIRTUAL)
+  EIO_Abel_RW5_HMI_real.cfg       senales de la HMI para el robot REAL
+  EIO_Abel_RW5_E3_P4_vision_virtuales_PRUEBA.cfg   igual que antes, formato RW5
+
+Cambio en el RAPID para RW 5.15: IrAHomeAbel ya no usa ERR_OUTSIDE_REACH (no existe en
+5.15); solo ERR_ROBLIMIT. Lo demas es igual. Dejar bSimVision := TRUE (la camara
+dependia de Node-RED).
+
+PANTALLA DE LA HMI
+  Mando:   START (DI_01), HOME (DI_04), RESET (DI_03): valen 1 mientras se mantienen
+           presionados (pulsador). STOP pone DI_02 = 1 y queda asi hasta "Quitar STOP".
+  Receta:  C0 / E1 / E2 / E3 escriben DI_05 y DI_06 (elegir ANTES de START).
+  Estado:  numero nEstado (0 IDLE 1 READY 2 RUN 3 WAIT 4 FAULT 5 DONE) y LEDs de
+           STOP (DI_02), FALLA (DO_10), pinza (DO_08) y ciclo OK (DO_09).
+  Conteos: cntInspeccionadas, cntAprobadas, cntRechazadas, cntReproceso, cntFallas y
+           tiempo del ultimo ciclo. Abajo, el texto de la ultima falla (sFalla).
+  Recuperacion tras STOP: Quitar STOP -> RESET (y RESET otra vez si la pinza quedo
+  cerrada), igual que con el dashboard.
+
+
+A. CONTROLADOR VIRTUAL RW 5.15 (una sola vez)
+---------------------------------------------
+1-2. YA HECHO (16/12/2026): sistema  RW515\Systems\Abel_RW515  creado con clave
+   virtual, RobotWare 5.15.04, IRB 140 (variante 140-5/0.8 Type A), opciones
+   617-1 FlexPendant Interface, 616-1 PC Interface y 644-3 Espanol.
+   En su HOME\PF_Abel ya estan los .mod, el .pgf y EIO_Abel_RW5_sim.cfg.
+   (Para rehacerlo: SystemBuilder.exe se abre con  -virtualkey  para que aparezca
+   la casilla "Clave virtual"; sin ese parametro pide un archivo .kxt.)
+3. Estacion: abrir Project6 y "Guardar como" Estacion4_RW5 (para no tocar la de RW6).
+   En esa copia: Controlador > Anadir controlador > Anadir controlador existente/
+   sistema > Abel_RW515. Quitar el controlador IRB140_6_81 de esta copia y volver a
+   montar la pinza en el nuevo robot (arrastrar Gripper al IRB140). Las piezas,
+   fixture y contenedores son de la estacion y se quedan donde estan.
+   (Si prefieres algo mas rapido para probar solo la HMI: estacion vacia + el sistema.)
+4. Senales: Controlador > Configuracion > Cargar parametros > "Cargar si no hay
+   duplicados" > RW515\EIO_Abel_RW5_sim.cfg > Reiniciar en caliente.
+5. Programa: RAPID > T_ROB1 > Cargar programa > RW515\RAPID\PF_Abel.pgf.
+   Comprobar que no salgan errores (Aplicar / Verificar programa).
+
+B. HMI CON SCREENMAKER (simulacion)
+-----------------------------------
+1. RobotStudio > pestana Controlador > ScreenMaker (en algunas versiones esta en
+   Complementos). Abrir proyecto > RW515\HMI_Abel\HMI_Abel.smk.
+2. Conectar el proyecto al controlador Abel_RW515 (boton Conectar de ScreenMaker).
+   Si pregunta la version del FlexPendant SDK, elegir 5.15.
+3. Revisar la pantalla MainScreen (se puede mover/cambiar en el disenador).
+4. Generar (Build) > Implementar (Deploy) al controlador.
+5. Reiniciar en caliente el controlador. Abrir el FlexPendant virtual >
+   menu ABB > "HMI Estacion 4".
+6. RAPID en ejecucion (PP a Main > Play). En la HMI: receta > START.
+   Si el modo es AUTO y un boton no escribe la senal: revisar que la senal tenga
+   Access "All" (Configuracion > I/O > Signal).
+
+Si ScreenMaker no abre la pantalla generada: crear un proyecto nuevo con la plantilla
+basica y armar la pantalla con la lista de "PANTALLA DE LA HMI" (cada boton: evento
+MouseDown = Set senal, MouseUp = Reset senal; STOP: Click = Set DI_02; Quitar STOP:
+Click = Reset DI_02; LEDs con enlace a la senal; NumEditor con enlace al dato RAPID).
+Para regenerar el .view tras cambiar build_hmi.ps1:
+   powershell -File _generador\build_hmi.ps1 -OutDir <carpeta HMI_Abel>
+
+C. ROBOT REAL IRC5_ABEL (RW 5.15, 192.168.0.102)
+------------------------------------------------
+0. ANTES: en el FlexPendant real > Informacion del sistema > Opciones de software:
+   debe aparecer 617-1 FlexPendant Interface. Sin ella la HMI NO carga (preguntar al
+   profe). No restaurar copias de la simulacion en el robot real.
+1. Conectar el PC (192.168.0.100/24) al puerto de servicio/LAN, Anadir controlador en
+   RobotStudio, crear copia de seguridad y pedir acceso de escritura.
+2. Cargar parametros (si no hay duplicados): EIO_Abel_RW5_HMI_real.cfg y
+   EIO_Abel_RW5_E3_P4_vision_virtuales_PRUEBA.cfg. Reiniciar en caliente.
+   Si la pinza no se llama DO_08, cambiarla en ConfigurarIO (MOD_Abel_IO).
+3. Cargar los 3 modulos de RW515\RAPID (borrar antes los viejos del mismo nombre).
+   bSimulacion := TRUE y bSimVision := TRUE para la primera prueba.
+4. ScreenMaker: conectar el proyecto al controlador REAL > Generar > Implementar >
+   reiniciar en caliente. La HMI aparece en el menu ABB del FlexPendant real.
+5. Calibrar TCP y work objects y hacer las primeras pruebas en MANUAL a velocidad
+   reducida, igual que en PASOS_robot_real (pasos 4 y 5). El paro de emergencia
+   fisico manda sobre la HMI.

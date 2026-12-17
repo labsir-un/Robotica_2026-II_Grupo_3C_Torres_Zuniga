@@ -1,0 +1,1079 @@
+[
+    {
+        "id": "e4flow00000001",
+        "type": "tab",
+        "label": "Estación 4 - IoT",
+        "disabled": false,
+        "info": "ABB IRB 140 Abel -> ABB IoT Gateway (OPC UA) -> Node-RED Dashboard.\nCambiar el alias en el nodo 'Configuración'."
+    },
+    {
+        "id": "e4uitab0000001",
+        "type": "ui_tab",
+        "name": "Estación 4 - Abel",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "e4uigrp0000001",
+        "type": "ui_group",
+        "name": "Mando (HMI)",
+        "tab": "e4uitab0000001",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "e4uigrp0000002",
+        "type": "ui_group",
+        "name": "Estado",
+        "tab": "e4uitab0000001",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "e4uigrp0000003",
+        "type": "ui_group",
+        "name": "Señales del IRC5",
+        "tab": "e4uitab0000001",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "e4opcep0000001",
+        "type": "OpcUa-Endpoint",
+        "name": "ABB IoT Gateway",
+        "endpoint": "opc.tcp://localhost:61510/ABB.IoTGateway",
+        "secpol": "Basic256Sha256",
+        "secmode": "SignAndEncrypt",
+        "none": false,
+        "login": true,
+        "usercert": false,
+        "usercertificate": "",
+        "userprivatekey": ""
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4cmt000000001",
+        "type": "comment",
+        "name": "1) Configuración: cambia ALIAS si en IoT Gateway Config tu alias es otro",
+        "info": "",
+        "x": 300,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4cmt000000002",
+        "type": "comment",
+        "name": "2) Lectura cíclica de señales (cada 0,5 s) -> dashboard",
+        "info": "",
+        "x": 260,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4cmt000000003",
+        "type": "comment",
+        "name": "3) Mando desde el dashboard -> escritura de DI_01..DI_06",
+        "info": "",
+        "x": 260,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4injcfg000001",
+        "type": "inject",
+        "name": "al desplegar",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 90,
+        "wires": [
+            [
+                "e4fncfg0000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fncfg0000001",
+        "type": "function",
+        "name": "Configuración",
+        "func": "// ===== CONFIGURACIÓN =====\n// Alias tal como aparece en IoT Gateway Config > pestaña \"Aliases\".\n// (Si lo creas con el nombre por defecto sería <NombreDelPC>_<SystemName>.)\nconst ALIAS = \"Abel\";\n// Namespace que muestra Softing en el Node Id (en la guía es ns=3).\nconst NS = 3;\n// Tipo OPC UA de las señales digitales. Se detecta solo con la primera\n// lectura de DI_01; este es el valor que se usa mientras tanto.\nconst TIPO_DIGITAL_INICIAL = \"UInt32\";\n\n// ===== VISIÓN (cámara USB cenital, Vision\\\\inspeccion.py) =====\n// %USERPROFILE% lo expande Windows al ejecutar: sirve en cualquier PC si el\n// proyecto está en Documentos\\\\RobotStudio\\\\PF_Abel.\nconst VISION_SCRIPT = \"%USERPROFILE%\\\\Documents\\\\RobotStudio\\\\PF_Abel\\\\Vision\\\\inspeccion.py\";\n// \"--camara 0\" = cámara USB. Para probar sin cámara: '\"C:\\\\ruta\\\\foto.png\"'\nconst VISION_FUENTE = \"--camara 0\";\nflow.set(\"visionScript\", VISION_SCRIPT);\nflow.set(\"visionFuente\", VISION_FUENTE);\nflow.set(\"visionOcupada\", false);\n\nflow.set(\"base\", \"ns=\" + NS + \";s=\" + ALIAS + \"/IO_System/IO_Signals/\");\nif (!flow.get(\"tipoDigital\")) flow.set(\"tipoDigital\", TIPO_DIGITAL_INICIAL);\nnode.status({ fill: \"blue\", shape: \"dot\", text: ALIAS });\nmsg.payload = flow.get(\"base\");\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 90,
+        "wires": [
+            [
+                "e4dbgcfg000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4dbgcfg000001",
+        "type": "debug",
+        "name": "base NodeId",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 540,
+        "y": 90,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4injpoll00001",
+        "type": "inject",
+        "name": "cada 0,5 s",
+        "props": [],
+        "repeat": "0.5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "x": 130,
+        "y": 220,
+        "wires": [
+            [
+                "e4fnpoll000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fnpoll000001",
+        "type": "function",
+        "name": "Señales a leer",
+        "func": "const base = flow.get(\"base\");\nif (!base) return null;\n// Sin lecturas buenas en los últimos 3 s = sin conexión:\n// solo una lectura de prueba cada 10 s para no llenar la consola.\nconst ultima = flow.get(\"ultimaLectura\") || 0;\nif (Date.now() - ultima > 3000) {\n  const n = (context.get(\"n\") || 0) + 1;\n  context.set(\"n\", n);\n  if (n % 20 !== 1) return null;\n  node.status({ fill: \"red\", shape: \"ring\", text: \"sin conexión, reintento cada 10 s\" });\n  return { topic: base + \"DI_01\", senal: \"DI_01\", payload: \"\" };\n}\nnode.status({ fill: \"green\", shape: \"dot\", text: \"leyendo\" });\nconst senales = [\n  \"DO_01\", \"DO_02\", \"DO_03\",            // estado (3 bits)\n  \"DO_04\", \"DO_05\", \"DO_06\", \"DO_07\",   // E3 / P4 / visión\n  \"DO_08\", \"DO_09\", \"DO_10\",            // pinza, ciclo OK, falla\n  \"FWD_Conveyor\",                        // banda\n  \"DI_01\", \"DI_02\", \"DI_03\", \"DI_04\", \"DI_05\", \"DI_06\" // eco de las órdenes\n];\nreturn [senales.map(s => ({ topic: base + s, senal: s, payload: \"\" }))];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 220,
+        "wires": [
+            [
+                "e4clird0000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4clird0000001",
+        "type": "OpcUa-Client",
+        "name": "Leer señales",
+        "endpoint": "e4opcep0000001",
+        "action": "read",
+        "deadbandtype": "a",
+        "deadbandvalue": 1,
+        "time": 10,
+        "timeUnit": "s",
+        "certificate": "n",
+        "localfile": "",
+        "localkeyfile": "",
+        "securitymode": "SignAndEncrypt",
+        "securitypolicy": "Basic256Sha256",
+        "useTransport": false,
+        "maxChunkCount": 1,
+        "maxMessageSize": 65535,
+        "receiveBufferSize": 65535,
+        "sendBufferSize": 65535,
+        "setstatusandtime": false,
+        "keepsessionalive": true,
+        "applicationName": "",
+        "applicationUri": "",
+        "x": 520,
+        "y": 220,
+        "wires": [
+            [
+                "e4fnroute00001",
+                "e4dbgrd0000001",
+                "e4fnvisdisp001"
+            ],
+            [
+                "e4fnconn000001"
+            ],
+            []
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4dbgrd0000001",
+        "type": "debug",
+        "name": "lecturas (activar si hace falta)",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 790,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fnconn000001",
+        "type": "function",
+        "name": "Estado conexión",
+        "func": "msg.payload = (msg.status || \"\") + (msg.error ? \" – \" + msg.error : \"\");\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 300,
+        "wires": [
+            [
+                "e4uiconn000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fnroute00001",
+        "type": "function",
+        "name": "Repartir lecturas",
+        "func": "const s = msg.senal;\nif (!s) return null;\nconst v = msg.payload;\nif (msg.statusCode && msg.statusCode.value === 0) flow.set(\"ultimaLectura\", Date.now());\nelse if (!msg.statusCode) flow.set(\"ultimaLectura\", Date.now());\n\n// Detecta el tipo OPC UA de las señales digitales para escribir con el mismo\nif (s === \"DI_01\") flow.set(\"tipoDigital\", typeof v === \"boolean\" ? \"Boolean\" : \"UInt32\");\n\nconst on = (v === true || v === 1 || v === \"1\");\nconst io = flow.get(\"io\") || {};\nio[s] = on ? 1 : 0;\nflow.set(\"io\", io);\n\nconst out = new Array(10).fill(null);\nconst leds = [\"DO_04\",\"DO_05\",\"DO_06\",\"DO_07\",\"DO_08\",\"DO_09\",\"DO_10\",\"FWD_Conveyor\"];\nconst k = leds.indexOf(s);\nif (k >= 0) {\n  out[1 + k] = { payload: on };\n} else if (s === \"DO_01\" || s === \"DO_02\" || s === \"DO_03\") {\n  const e = (io.DO_01 || 0) + 2 * (io.DO_02 || 0) + 4 * (io.DO_03 || 0);\n  const nombres = [\"IDLE\", \"READY\", \"RUN\", \"WAIT\", \"FAULT\", \"DONE\", \"?\", \"?\"];\n  out[0] = { payload: nombres[e] + \" (\" + e + \")\" };\n} else if (s.startsWith(\"DI_\")) {\n  const nom = { DI_01: \"START\", DI_02: \"STOP\", DI_03: \"RESET\", DI_04: \"HOME\", DI_05: \"Rec0\", DI_06: \"Rec1\" };\n  out[9] = { payload: Object.keys(nom).map(d => nom[d] + \"=\" + (io[d] ?? \"-\")).join(\"  \") };\n}\nreturn out;",
+        "outputs": 10,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 240,
+        "wires": [
+            [
+                "e4uiestado0001"
+            ],
+            [
+                "e4uiled0000010"
+            ],
+            [
+                "e4uiled0000011"
+            ],
+            [
+                "e4uiled0000012"
+            ],
+            [
+                "e4uiled0000013"
+            ],
+            [
+                "e4uiled0000014"
+            ],
+            [
+                "e4uiled0000015"
+            ],
+            [
+                "e4uiled0000016"
+            ],
+            [
+                "e4uiled0000017"
+            ],
+            [
+                "e4uidi00000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiestado0001",
+        "type": "ui_text",
+        "group": "e4uigrp0000002",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Estado E4",
+        "format": "<b>{{msg.payload}}</b>",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1060,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiconn000001",
+        "type": "ui_text",
+        "group": "e4uigrp0000002",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "OPC UA",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 1050,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000010",
+        "type": "ui_led",
+        "group": "e4uigrp0000003",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "label": "E4 libre (a E3) (DO_04)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#43a047",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000011",
+        "type": "ui_led",
+        "group": "e4uigrp0000003",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "label": "Acuse pieza (a E3) (DO_05)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#43a047",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000012",
+        "type": "ui_led",
+        "group": "e4uigrp0000003",
+        "order": 6,
+        "width": 0,
+        "height": 0,
+        "label": "Habilita P4 (DO_06)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#43a047",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000013",
+        "type": "ui_led",
+        "group": "e4uigrp0000003",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "label": "Solicitud visión (DO_07)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#43a047",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000014",
+        "type": "ui_led",
+        "group": "e4uigrp0000003",
+        "order": 8,
+        "width": 0,
+        "height": 0,
+        "label": "Pinza cerrada (DO_08)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#43a047",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000015",
+        "type": "ui_led",
+        "group": "e4uigrp0000002",
+        "order": 9,
+        "width": 0,
+        "height": 0,
+        "label": "Ciclo OK (DO_09)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#43a047",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000016",
+        "type": "ui_led",
+        "group": "e4uigrp0000002",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "FALLA (DO_10)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#e53935",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uiled0000017",
+        "type": "ui_led",
+        "group": "e4uigrp0000003",
+        "order": 11,
+        "width": 0,
+        "height": 0,
+        "label": "Banda avance (FWD_Conveyor)",
+        "labelPlacement": "left",
+        "labelAlignment": "left",
+        "colorForValue": [
+            {
+                "color": "#9e9e9e",
+                "value": false,
+                "valueType": "bool"
+            },
+            {
+                "color": "#43a047",
+                "value": true,
+                "valueType": "bool"
+            }
+        ],
+        "allowColorForValueInMessage": false,
+        "shape": "circle",
+        "showGlow": true,
+        "name": "",
+        "x": 1080,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uidi00000001",
+        "type": "ui_text",
+        "group": "e4uigrp0000003",
+        "order": 20,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Entradas",
+        "format": "{{msg.payload}}",
+        "layout": "col-center",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 14,
+        "color": "#000000",
+        "x": 1050,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uibtn0000001",
+        "type": "ui_button",
+        "name": "START",
+        "group": "e4uigrp0000001",
+        "order": 1,
+        "width": 2,
+        "height": 1,
+        "passthru": false,
+        "label": "START",
+        "tooltip": "Pulso de 1 s en DI_01",
+        "color": "#ffffff",
+        "bgcolor": "#2e7d32",
+        "className": "",
+        "icon": "",
+        "payload": "DI_01",
+        "payloadType": "str",
+        "topic": "",
+        "topicType": "str",
+        "x": 130,
+        "y": 580,
+        "wires": [
+            [
+                "e4fnpulso00001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uibtn0000002",
+        "type": "ui_button",
+        "name": "HOME",
+        "group": "e4uigrp0000001",
+        "order": 2,
+        "width": 2,
+        "height": 1,
+        "passthru": false,
+        "label": "HOME",
+        "tooltip": "Pulso de 1 s en DI_04",
+        "color": "#ffffff",
+        "bgcolor": "#1565c0",
+        "className": "",
+        "icon": "",
+        "payload": "DI_04",
+        "payloadType": "str",
+        "topic": "",
+        "topicType": "str",
+        "x": 130,
+        "y": 620,
+        "wires": [
+            [
+                "e4fnpulso00001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uibtn0000003",
+        "type": "ui_button",
+        "name": "RESET",
+        "group": "e4uigrp0000001",
+        "order": 3,
+        "width": 2,
+        "height": 1,
+        "passthru": false,
+        "label": "RESET",
+        "tooltip": "Pulso de 1 s en DI_03",
+        "color": "#ffffff",
+        "bgcolor": "#ef6c00",
+        "className": "",
+        "icon": "",
+        "payload": "DI_03",
+        "payloadType": "str",
+        "topic": "",
+        "topicType": "str",
+        "x": 130,
+        "y": 660,
+        "wires": [
+            [
+                "e4fnpulso00001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fnpulso00001",
+        "type": "function",
+        "name": "Pulso 1 s",
+        "func": "// msg.payload = nombre de la señal. La pone en 1 y al segundo en 0.\nconst s = msg.payload;\nnode.send({ senal: s, valor: 1 });\nsetTimeout(() => node.send({ senal: s, valor: 0 }), 1000);\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 620,
+        "wires": [
+            [
+                "e4fnwrite00001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uisw00000001",
+        "type": "ui_switch",
+        "name": "STOP",
+        "label": "STOP (se mantiene)",
+        "tooltip": "El RAPID revisa DI_02 al final de cada ciclo",
+        "group": "e4uigrp0000001",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": "false",
+        "topic": "",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 140,
+        "y": 720,
+        "wires": [
+            [
+                "e4fnstop000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fnstop000001",
+        "type": "function",
+        "name": "STOP -> DI_02",
+        "func": "return { senal: \"DI_02\", valor: msg.payload ? 1 : 0 };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 720,
+        "wires": [
+            [
+                "e4fnwrite00001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4uidd00000001",
+        "type": "ui_dropdown",
+        "name": "Receta",
+        "label": "Receta",
+        "tooltip": "Se lee al dar START",
+        "place": "Elegir receta",
+        "group": "e4uigrp0000001",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "options": [
+            {
+                "label": "C0 - clasificación",
+                "value": 0,
+                "type": "num"
+            },
+            {
+                "label": "E1",
+                "value": 1,
+                "type": "num"
+            },
+            {
+                "label": "E2",
+                "value": 2,
+                "type": "num"
+            },
+            {
+                "label": "E3",
+                "value": 3,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "x": 130,
+        "y": 770,
+        "wires": [
+            [
+                "e4fnrec0000001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fnrec0000001",
+        "type": "function",
+        "name": "Receta -> DI_05/DI_06",
+        "func": "const r = Number(msg.payload) || 0;\nreturn [[\n  { senal: \"DI_05\", valor: r & 1 },\n  { senal: \"DI_06\", valor: (r >> 1) & 1 }\n]];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 770,
+        "wires": [
+            [
+                "e4fnwrite00001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4fnwrite00001",
+        "type": "function",
+        "name": "Armar escritura",
+        "func": "const base = flow.get(\"base\");\nif (!base) { node.warn(\"Falta la configuración (nodo Configuración)\"); return null; }\nconst tipo = flow.get(\"tipoDigital\") || \"UInt32\";\nmsg.topic = base + msg.senal;\nmsg.datatype = tipo;\nmsg.payload = (tipo === \"Boolean\") ? Boolean(msg.valor) : (msg.valor ? 1 : 0);\nnode.status({ fill: \"green\", shape: \"dot\", text: msg.senal + \" = \" + msg.valor + \" (\" + tipo + \")\" });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 680,
+        "wires": [
+            [
+                "e4cliwr0000001",
+                "e4fnlogwr00001"
+            ]
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4cliwr0000001",
+        "type": "OpcUa-Client",
+        "name": "Escribir señales",
+        "endpoint": "e4opcep0000001",
+        "action": "write",
+        "deadbandtype": "a",
+        "deadbandvalue": 1,
+        "time": 10,
+        "timeUnit": "s",
+        "certificate": "n",
+        "localfile": "",
+        "localkeyfile": "",
+        "securitymode": "SignAndEncrypt",
+        "securitypolicy": "Basic256Sha256",
+        "useTransport": false,
+        "maxChunkCount": 1,
+        "maxMessageSize": 65535,
+        "receiveBufferSize": 65535,
+        "sendBufferSize": 65535,
+        "setstatusandtime": false,
+        "keepsessionalive": true,
+        "applicationName": "",
+        "applicationUri": "",
+        "x": 790,
+        "y": 680,
+        "wires": [
+            [
+                "e4dbgwr0000001",
+                "e4fnlogwr00001"
+            ],
+            [
+                "e4dbgwr0000002",
+                "e4fnlogwr00001"
+            ],
+            []
+        ]
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4dbgwr0000001",
+        "type": "debug",
+        "name": "resultado escritura",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1010,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "z": "e4flow00000001",
+        "id": "e4dbgwr0000002",
+        "type": "debug",
+        "name": "estado cliente escritura",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "e4fnlogwr00001",
+        "type": "function",
+        "z": "e4flow00000001",
+        "name": "registrar escritura",
+        "func": "const log = flow.get('logEscritura') || [];\nlog.push({t: new Date().toISOString(), topic: msg.topic, payload: msg.payload, datatype: msg.datatype, status: msg.statusCode || msg.status || null, error: msg.error ? String(msg.error.message || msg.error) : null});\nwhile (log.length > 20) log.shift();\nflow.set('logEscritura', log);\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1030,
+        "y": 740,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e4cmtvis000001",
+        "type": "comment",
+        "z": "e4flow00000001",
+        "name": "VISIÓN - cámara USB (RAPID: bSimVision := FALSE)",
+        "info": "DO_07 = 1 → inspeccion.py --camara 0 → DI_12..DI_15 + DI_11.\nAntes: calibrar la zona del fixture con\npython inspeccion.py --calibrar --camara 0 --ref-mm 100",
+        "x": 230,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "e4fnvisdisp001",
+        "type": "function",
+        "z": "e4flow00000001",
+        "name": "Disparo visión (DO_07)",
+        "func": "// Cámara real (en RAPID bSimVision := FALSE): Abel pone DO_07 = 1 y lo\n// mantiene hasta recibir DI_11. Al subir DO_07 se lanza inspeccion.py con la\n// receta activa (DI_05/DI_06); al bajar se limpian DI_11..DI_15.\nif (msg.senal !== \"DO_07\") return null;\nconst on = (msg.payload === true || msg.payload === 1 || msg.payload === \"1\");\nconst antes = context.get(\"antes\") || false;\ncontext.set(\"antes\", on);\nif (on === antes) return null;\n\nconst limpiar = [\"DI_11\", \"DI_12\", \"DI_13\", \"DI_14\", \"DI_15\"].map(s => ({ senal: s, valor: 0 }));\nif (!on) {\n  node.status({ fill: \"grey\", shape: \"ring\", text: \"en espera\" });\n  return [null, [limpiar]];\n}\nif (flow.get(\"visionOcupada\")) return null;\nflow.set(\"visionOcupada\", true);\n\nconst io = flow.get(\"io\") || {};\nconst receta = [\"C0\", \"E1\", \"E2\", \"E3\"][(io.DI_05 || 0) + 2 * (io.DI_06 || 0)];\nconst script = flow.get(\"visionScript\");\nconst fuente = flow.get(\"visionFuente\") || \"--camara 0\";\nnode.status({ fill: \"yellow\", shape: \"dot\", text: \"inspeccionando \" + receta });\nreturn [{ payload: '\"' + script + '\" --receta ' + receta + \" \" + fuente + \" --guardar\", receta }, [limpiar]];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 260,
+        "y": 920,
+        "wires": [
+            [
+                "e4execvis00001"
+            ],
+            [
+                "e4fnwrite00001"
+            ]
+        ]
+    },
+    {
+        "id": "e4execvis00001",
+        "type": "exec",
+        "z": "e4flow00000001",
+        "name": "inspeccion.py",
+        "command": "python",
+        "addpay": "payload",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "25",
+        "winHide": true,
+        "oldrc": false,
+        "x": 500,
+        "y": 920,
+        "wires": [
+            [
+                "e4fnvisres0001"
+            ],
+            [
+                "e4dbgvis000001"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "e4fnvisres0001",
+        "type": "function",
+        "z": "e4flow00000001",
+        "name": "Resultado → DI_11..DI_15",
+        "func": "// stdout de inspeccion.py (una línea JSON) -> bits al IRC5:\n// DI_12/DI_13 = resultado (bit0/bit1), DI_14/DI_15 = clase, y luego DI_11 = listo.\nflow.set(\"visionOcupada\", false);\nconst txt = String(msg.payload || \"\");\nconst linea = txt.split(/\\r?\\n/).filter(l => l.trim().startsWith(\"{\")).pop();\nlet r = null;\ntry { r = JSON.parse(linea); } catch (e) { r = null; }\nif (!r) {\n  r = { resultado: \"INVALIDO\", motivo: \"inspeccion.py no respondió (ver debug 'errores visión')\",\n        bits_resultado: [0, 0], bits_clase: [0, 0] };\n}\nflow.set(\"ultimaVision\", r);\nconst texto = (msg.receta || \"\") + \" → \" + r.resultado + (r.clase ? \" · \" + r.clase : \"\") +\n              (r.resultado !== \"APROBADO\" && r.motivo ? \" (\" + r.motivo + \")\" : \"\");\nconst color = r.resultado === \"APROBADO\" ? \"green\" : (r.resultado === \"INVALIDO\" ? \"red\" : \"yellow\");\nnode.status({ fill: color, shape: \"dot\", text: texto.slice(0, 70) });\n\nconst io = flow.get(\"io\") || {};\nif (!io.DO_07) {\n  node.warn(\"DO_07 ya bajó (el robot dejó de esperar): resultado descartado\");\n  return [null, { payload: texto + \" [descartado]\" }];\n}\nconst [v1, v0] = r.bits_resultado || [0, 0];\nconst [c1, c0] = r.bits_clase || [0, 0];\nnode.send([[{ senal: \"DI_12\", valor: v0 }, { senal: \"DI_13\", valor: v1 },\n            { senal: \"DI_14\", valor: c0 }, { senal: \"DI_15\", valor: c1 }], null]);\n// DI_11 al final, cuando los bits ya están escritos\nsetTimeout(() => node.send([{ senal: \"DI_11\", valor: 1 }, null]), 400);\nreturn [null, { payload: texto }];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 900,
+        "wires": [
+            [
+                "e4fnwrite00001"
+            ],
+            [
+                "e4uivis0000001"
+            ]
+        ]
+    },
+    {
+        "id": "e4dbgvis000001",
+        "type": "debug",
+        "z": "e4flow00000001",
+        "name": "errores visión",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 720,
+        "y": 960,
+        "wires": []
+    },
+    {
+        "id": "e4uivis0000001",
+        "type": "ui_text",
+        "z": "e4flow00000001",
+        "group": "e4uigrp0000002",
+        "order": 10,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Visión",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 970,
+        "y": 900,
+        "wires": []
+    }
+]
