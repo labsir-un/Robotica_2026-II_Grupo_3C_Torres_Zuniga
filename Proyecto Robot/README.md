@@ -8,7 +8,7 @@
 
 # Proyecto Final - Estación 4: Inspección y entrega de producto con ABB IRB 140 "Abel"
 
-## Grupo [COMPLETAR]
+## Grupo 3c y 
 
 <p>
   <img alt="Universidad Nacional de Colombia" src="https://img.shields.io/badge/Universidad%20Nacional%20de%20Colombia-Bogot%C3%A1-2c3e50">
@@ -26,7 +26,7 @@
 
 | Integrante | Correo | GitHub |
 |---|---|---|
-| [Nombre completo] | [usuario]@unal.edu.co | [@usuario](https://github.com/usuario) |
+| Sebastian Zuñiga Ramos | jzunigar@unal.edu.co | [@jzunigar](https://github.com/usuario) |
 | [Nombre completo] | [usuario]@unal.edu.co | [@usuario](https://github.com/usuario) |
 | [Nombre completo] | [usuario]@unal.edu.co | [@usuario](https://github.com/usuario) |
 
