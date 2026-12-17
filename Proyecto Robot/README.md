@@ -87,7 +87,7 @@ PERS tooldata tPinzaPVC := [TRUE, [[0, 57.5, 148.82], [0.965926, -0.258819, 0, 0
 PERS loaddata loadPVC := [0.15, [0, 0, 20], [1, 0, 0, 0], 0, 0, 0];
 ```
 
-El cuaternión `[0.966, −0.259, 0, 0]` es la rotación de 30° del soporte; la masa de la pinza es 0.6 kg. Al cerrar se activa `GripLoad loadPVC` y al abrir `GripLoad load0`.
+El cuaternión `[0.966, −0.259, 0, 0]` es la rotación de 30° del soporte; la masa de la pinza es 0.25 kg. Al cerrar se activa `GripLoad loadPVC` y al abrir `GripLoad load0`.
 
 <p align="center">
   <img src="media/img/pinza_montada.png" alt="Pinza montada en el flange del IRB 140" width="45%">
