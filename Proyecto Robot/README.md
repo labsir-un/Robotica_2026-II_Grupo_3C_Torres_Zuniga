@@ -72,7 +72,7 @@ La estación 4 es la última de la línea: recibe el producto, lo inspecciona y 
 | **E3** | Tubos + tee (en T) | E3 completo | E3 con tubo faltante | Cualquier otra cosa |
 
 <p align="center">
-  <img src="media/img/celda_general.png" alt="Vista general de la celda de la estación 4" width="700px">
+  <img src="media/img/celda_general.jpeg" alt="Vista general de la celda de la estación 4" width="700px">
 </p>
 
 ### 1. Preparación
