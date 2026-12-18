@@ -323,7 +323,7 @@ La pantalla se genera por script ([`_generador/build_hmi.ps1`](hmi/HMI_Abel/_gen
 
 **Robot real**
 
-Video pendiente de adjuntar.
+Video: https://youtu.be/yiQ2ArA_vSQ
 
 **Simulación en RobotStudio**
 
