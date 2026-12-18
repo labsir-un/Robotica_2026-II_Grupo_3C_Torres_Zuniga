@@ -37,24 +37,23 @@
 - Detectar con una cámara cenital y visión por computador qué hay en la banda: accesorio suelto (unión, codo, tee), tubo, ensamble completo (E1, E2, E3), ensamble incompleto o varias piezas.
 - Dejar la decisión de la caja en el robot: la visión solo detecta la pieza y Abel la clasifica según la receta elegida en la HMI (C0, E1, E2 o E3).
 - Programar la estación como una máquina de estados (IDLE, READY, RUN, WAIT, FAULT, DONE) con manejo de fallas, STOP inmediato, contadores y registro de ciclos en el controlador.
-- Construir una HMI de operación en el FlexPendant (ScreenMaker) para el robot real con RobotWare 5.15, y una versión con Node-RED por IoT Gateway / OPC UA para la simulación en RobotWare 6.
+- Construir una HMI de operación en el FlexPendant (ScreenMaker) para el robot real con RobotWare 5.15.
 - Equipos empleados: robot ABB IRB 140 con controlador IRC5 (RobotWare 5.15, módulo DSQC 652), pinza neumática paralela con mordazas en V para PVC ½", banda transportadora bidireccional, cámara USB Logitech C920 y PC con RobotStudio.
 
 ## 🧰 Recursos utilizados
 
 - **Robot / simulador:** ABB IRB 140 "Abel" (IRC5_ABEL, RobotWare 5.15, opciones 616-1 PC Interface y 617-1 FlexPendant Interface); sistema virtual `Abel_RW515` en RobotStudio con las mismas opciones; banda transportadora del Lab 1.
-- **Software:** RobotStudio 2025 (estación, simulación y ScreenMaker), ABB Legacy FlexPendant SDK 5.15, Python 3.12 con OpenCV y NumPy (visión), PowerShell con el PC SDK de ABB (puente cámara ↔ robot), Node-RED + ABB IoT Gateway (versión RW 6).
+- **Software:** RobotStudio 2025 (estación, simulación y ScreenMaker), ABB Legacy FlexPendant SDK 5.15, Python 3.12 con OpenCV y NumPy (visión), PowerShell con el PC SDK de ABB (puente cámara ↔ robot).
 - **Lenguaje / entorno:** RAPID (IRC5 real y virtual), Python, C# (pantalla ScreenMaker) y PowerShell.
 - **Evidencias adjuntas:**
 
 | Carpeta | Contenido |
 |---|---|
 | [`rapid/robot_real_rw515/`](rapid/robot_real_rw515/) | Programa final en un solo módulo (`MOD_Abel_Main.mod`) para IRC5_ABEL (RW 5.15) |
-| [`rapid/simulacion_rw6/`](rapid/simulacion_rw6/) | Primera versión en tres módulos para el controlador virtual RW 6 (con fixture y Node-RED) |
+| [`rapid/simulacion_rw6/`](rapid/simulacion_rw6/) | Primera versión en tres módulos para el controlador virtual RW 6 (con fixture) |
 | [`config/`](config/) | Señales virtuales del robot real (`EIO_Abel_RW5_real.cfg`) y de la simulación |
 | [`hmi/HMI_Abel/`](hmi/HMI_Abel/) | Proyecto ScreenMaker de la HMI del FlexPendant, el generador y la app compilada |
 | [`vision/`](vision/) | Detección de piezas en la banda, servidor de cámara y puente con el robot |
-| [`nodered/`](nodered/) | Flujo del dashboard IoT (versión RW 6) |
 | [`robotstudio/`](robotstudio/) | Estación de RobotStudio (Pack and Go, `.rspag`) |
 | [`cad/`](cad/) | Modelos de la pinza, las piezas de PVC, el fixture y las cajas |
 | [`docs/`](docs/) | Guías paso a paso: simulación, HMI en RW 5.15 y carga al robot real |
@@ -163,7 +162,7 @@ El código va al robot en 4 bits (`VIS_B0`, `VIS_B1`, `CLS_B0`, `CLS_B1`).
 
 #### Puente cámara ↔ robot
 
-Como Abel tiene RobotWare 5.15, el ABB IoT Gateway (solo RW 6/7) no sirve con el robot real. El enlace se hace con el **PC SDK** de ABB (opción 616-1 PC Interface):
+El enlace con Abel (RobotWare 5.15) se hace con el **PC SDK** de ABB (opción 616-1 PC Interface):
 
 - [`vision/vision_servidor.py`](vision/vision_servidor.py) mantiene la cámara abierta y responde a la orden `foto` con un JSON.
 - [`vision/puente_vision.ps1`](vision/puente_vision.ps1) (PowerShell de 32 bits) se conecta solo a IRC5_ABEL, espera `VIS_SOLICITA = 1`, pide la foto, escribe los 4 bits y pone `VIS_OK = 1`. Cuando Abel baja `VIS_SOLICITA`, baja `VIS_OK`.
@@ -297,8 +296,6 @@ La pantalla se genera por script ([`_generador/build_hmi.ps1`](hmi/HMI_Abel/_gen
 - Se probaron STOP inmediato, RESET y HOME desde la HMI.
 - Se probó el handshake de visión contra el controlador virtual con el puente.
 
-**En la versión RW 6** (controlador virtual `IRB140_6_81`) la HMI fue un dashboard de Node-RED conectado por ABB IoT Gateway → OPC UA; la lectura y escritura de señales funcionó de punta a punta. Ver [`nodered/`](nodered/) y [`docs/PASOS_simulacion_NodeRED.pdf`](docs/PASOS_simulacion_NodeRED.pdf).
-
 **En el robot real** (IRC5_ABEL):
 
 - Se grabaron el punto de agarre en la banda y las tres cajas, y la rutina banda → visión → caja funcionó en el robot.
@@ -315,7 +312,7 @@ La pantalla se genera por script ([`_generador/build_hmi.ps1`](hmi/HMI_Abel/_gen
 
 ### 4. Análisis
 
-- **RobotWare 5.15 vs. 6.** La primera versión se hizo con Node-RED e IoT Gateway sobre un controlador virtual RW 6. Al confirmar que Abel tiene RW 5.15 (no soportado por el IoT Gateway) la HMI pasó al FlexPendant con ScreenMaker y el enlace con la cámara al PC SDK. El RAPID cambió poco: se quitó `ERR_OUTSIDE_REACH`, que no existe en 5.15, y todo se juntó en un solo módulo.
+- **RobotWare 5.15.** Abel tiene RW 5.15, así que la HMI se hizo en el FlexPendant con ScreenMaker y el enlace con la cámara con el PC SDK. El RAPID no usa `ERR_OUTSIDE_REACH`, que no existe en 5.15, y todo va en un solo módulo.
 - **Señales virtuales.** Usar señales virtuales propias en vez de `DI_01..06` evita tocar las entradas y salidas físicas que comparten otros grupos, y con `AliasIO` el mismo programa sirve para la simulación y el robot real cambiando solo el `.cfg`.
 - **Visión simple y robusta.** Medir el accesorio en diámetros de tubo hizo la clasificación independiente de la altura de la cámara; medir área en píxeles no servía (un E3 completo se veía más pequeño que otras piezas). Contar solo los tubos que tocan el accesorio evitó confundir ensambles con piezas sueltas.
 - **Detectar vs. decidir.** La visión solo reporta la pieza; la receta y la caja las decide Abel. Así cambiar las reglas de clasificación es cambiar `DecidirCaja`, sin tocar Python.
@@ -332,10 +329,6 @@ Video pendiente de adjuntar.
 
 [▶ Ver video de la simulación del robot](https://github.com/labsir-un/Robotica_2026-II_Grupo_3C_Torres_Zuniga/blob/main/Proyecto%20Robot/media/simulacion%20del%20robot.mp4)
 
-**Dashboard de Node-RED (versión RW 6)**
-
-Video pendiente de adjuntar.
-
 **Estación de RobotStudio** ([`robotstudio/`](robotstudio/))
 
 - [`PF_Estacion4_Abel.rspag`](robotstudio/PF_Estacion4_Abel.rspag): estación de la versión RW 6 (IRB 140, pinza, fixture, banda y contenedores).
@@ -345,13 +338,12 @@ Video pendiente de adjuntar.
 
 - [`PASOS_RW515_HMI_FlexPendant.txt`](docs/PASOS_RW515_HMI_FlexPendant.txt): controlador virtual RW 5.15 y HMI con ScreenMaker.
 - [`PASOS_subir_al_robot_real.txt`](docs/PASOS_subir_al_robot_real.txt) y [`PASOS_robot_real.pdf`](docs/PASOS_robot_real.pdf): carga de señales, programa y HMI en IRC5_ABEL.
-- [`PASOS_simulacion_NodeRED.pdf`](docs/PASOS_simulacion_NodeRED.pdf): arranque de la simulación con Node-RED.
 
 ## ✅ Conclusiones
 
 - La estación 4 inspecciona y entrega el producto de forma autónoma: la cámara detecta la pieza, Abel decide según la receta y la deja en la caja de APROBADO, RECHAZADO o REPROCESO, con contadores y registro de cada ciclo.
 - Separar la detección (PC) de la decisión (robot) dejó una interfaz mínima de 4 bits + handshake, fácil de probar en simulación y de llevar al robot real.
-- La compatibilidad con la versión de RobotWare del robot real condiciona toda la arquitectura de comunicación: lo que funcionaba con IoT Gateway en RW 6 hubo que rehacerlo con ScreenMaker y PC SDK para RW 5.15.
+- La compatibilidad con la versión de RobotWare del robot real condiciona toda la arquitectura de comunicación: para RW 5.15 se usaron ScreenMaker en la HMI y el PC SDK en el enlace con la cámara.
 - La máquina de estados con STOP por interrupción, fallas con RESET y enclavamientos de banda hace que la estación se detenga en un estado seguro y se pueda recuperar sin reiniciar el controlador.
 
 ## 📚 Referencias
