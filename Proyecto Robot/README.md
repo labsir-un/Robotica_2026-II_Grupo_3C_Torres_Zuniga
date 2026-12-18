@@ -73,7 +73,7 @@ La estación 4 es la última de la línea: recibe el producto, lo inspecciona y 
 | **E3** | Tubos + tee (en T) | E3 completo | E3 con tubo faltante | Cualquier otra cosa |
 
 <p align="center">
-  <img src="media/img/celda_general.jpeg" alt="Vista general de la celda de la estación 4" width="700px">
+  <img src="media/img/celda_general.jpeg" alt="Vista general de la celda de la estación 4" height="240">
 </p>
 
 ### 1. Preparación
@@ -91,8 +91,8 @@ PERS loaddata loadPVC := [0.15, [0, 0, 20], [1, 0, 0, 0], 0, 0, 0];
 El cuaternión `[0.966, −0.259, 0, 0]` es la rotación de 30° del soporte; la masa de la pinza es 0.25 kg. Al cerrar se activa `GripLoad loadPVC` y al abrir `GripLoad load0`.
 
 <p align="center">
-  <img src="media/img/pinza_montada.png" alt="Pinza montada en el flange del IRB 140" width="45%">
-  <img src="media/img/plano_pinza.png" alt="Plano de la pinza" width="45%">
+  <img src="media/img/pinza_flange.jpg" alt="Pinza montada en el flange del IRB 140" height="240">
+  <img src="media/img/plano_pinza.png" alt="Plano de la pinza" height="240">
 </p>
 
 #### Celda y workobjects
@@ -111,12 +111,12 @@ El cuaternión `[0.966, −0.259, 0, 0]` es la rotación de 30° del soporte; la
 - Zona compartida: mientras `bAbelEnBanda = TRUE` la banda no se puede mover.
 
 <p align="center">
-  <img src="media/img/plano_planta.png" alt="Plano de planta de la celda" width="700px">
+  <img src="media/img/plano_planta.png" alt="Plano de planta de la celda" height="240">
 </p>
 
 <p align="center">
-  <img src="media/img/camara_montaje.png" alt="Montaje de la cámara cenital sobre la banda" width="45%">
-  <img src="media/img/cajas.png" alt="Cajas de APROBADO, RECHAZADO y REPROCESO" width="45%">
+  <img src="media/img/camara_cenital.jpg" alt="Vista cenital de la banda transportadora" height="240">
+  <img src="media/img/cajas_clasificacion.jpg" alt="Cajas de APROBADO, RECHAZADO y REPROCESO" height="240">
 </p>
 
 #### Señales
@@ -184,7 +184,7 @@ sequenceDiagram
 ```
 
 <p align="center">
-  <img src="media/img/puente_vision_consola.png" alt="Consola del puente de visión conectado a IRC5_ABEL" width="700px">
+  <img src="media/img/consola_puente_vision.png" alt="Imagen procesada de una pieza por el sistema de visión" height="240">
 </p>
 
 #### Organización del código
@@ -241,7 +241,7 @@ La HMI ([`hmi/HMI_Abel/`](hmi/HMI_Abel/)) aparece en el menú ABB del FlexPendan
 - **Conteos:** inspeccionadas, aprobadas, rechazadas, reproceso, fallas y tiempo del último ciclo; abajo, el texto de la última falla.
 
 <p align="center">
-  <img src="media/img/hmi_flexpendant.png" alt="HMI Estacion 4 en el FlexPendant" width="600px">
+  <img src="media/img/hmi_flexpendant.png" alt="HMI Estacion 4 en el FlexPendant" height="240">
 </p>
 
 La pantalla se genera por script ([`_generador/build_hmi.ps1`](hmi/HMI_Abel/_generador/build_hmi.ps1)) y se compila con el FlexPendant SDK 5.15 en ScreenMaker. La app compilada (`TpsViewHMI_Abel.dll`) va en `HOME` del controlador.
@@ -309,9 +309,9 @@ La pantalla se genera por script ([`_generador/build_hmi.ps1`](hmi/HMI_Abel/_gen
 
 | | | |
 |---|---|---|
-| <img src="media/vision/union.jpg" width="260px"><br>UNION | <img src="media/vision/tee.jpg" width="260px"><br>TEE | <img src="media/vision/e1.jpg" width="260px"><br>E1 |
-| <img src="media/vision/e2.jpg" width="260px"><br>E2 | <img src="media/vision/e3.jpg" width="260px"><br>E3 | <img src="media/vision/e2_inc.jpg" width="260px"><br>E2_INC |
-| <img src="media/vision/e3_inc.jpg" width="260px"><br>E3_INC | <img src="media/vision/varias.jpg" width="260px"><br>VARIAS | <img src="media/vision/nada.jpg" width="260px"><br>NADA |
+| <img src="media/vision/union.jpg" height="240"><br>UNION | <img src="media/vision/tee.jpg" height="240"><br>TEE | <img src="media/vision/e1.jpg" height="240"><br>E1 |
+| <img src="media/vision/e2.jpg" height="240"><br>E2 | <img src="media/vision/e3.jpg" height="240"><br>E3 | <img src="media/vision/e2_inc.jpg" height="240"><br>E2_INC |
+| <img src="media/vision/e3_inc.jpg" height="240"><br>E3_INC | <img src="media/vision/varias.jpg" height="240"><br>VARIAS | <img src="media/vision/nada.jpg" height="240"><br>NADA |
 
 ### 4. Análisis
 
@@ -324,36 +324,17 @@ La pantalla se genera por script ([`_generador/build_hmi.ps1`](hmi/HMI_Abel/_gen
 
 ## 📷 Evidencias
 
-**Video de la práctica:** [COMPLETAR enlace]
-
 **Robot real**
 
-<p align="center">
-  <img src="media/img/real_agarre.png" alt="Robot real tomando la pieza de la banda" width="45%">
-  <img src="media/img/real_deposito.png" alt="Robot real dejando la pieza en la caja" width="45%">
-</p>
+Video pendiente de adjuntar.
 
 **Simulación en RobotStudio**
 
-<p align="center">
-  <img src="media/img/estacion_robotstudio.png" alt="Estación 4 en RobotStudio" width="45%">
-  <img src="media/img/sim_ciclo.png" alt="Simulación del ciclo completo" width="45%">
-</p>
+[▶ Ver video de la simulación del robot](media/simulacion%20del%20robot.mp4)
 
 **Dashboard de Node-RED (versión RW 6)**
 
-<p align="center">
-  <img src="media/img/nodered_dashboard.png" alt="Dashboard de Node-RED" width="600px">
-</p>
-
-**Videos**
-
-| Video | Contenido |
-|---|---|
-| [`real_ciclo_completo.mp4`](media/videos/real_ciclo_completo.mp4) | Robot real: ciclo banda → visión → caja |
-| [`real_vision_puente.mp4`](media/videos/real_vision_puente.mp4) | Robot real: detección de la cámara y respuesta de Abel |
-| [`sim_hmi_flexpendant.mp4`](media/videos/sim_hmi_flexpendant.mp4) | Simulación en RobotStudio con la HMI del FlexPendant |
-| [`sim_nodered.mp4`](media/videos/sim_nodered.mp4) | Dashboard de Node-RED (versión RW 6) |
+Video pendiente de adjuntar.
 
 **Estación de RobotStudio** ([`robotstudio/`](robotstudio/))
 
