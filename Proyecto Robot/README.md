@@ -28,8 +28,8 @@
 |---|---|---|
 | Sebastian Zuñiga Ramos | jzunigar@unal.edu.co | [@jzunigar](https://github.com/usuario) |
 | Daniel Alejandro Torres Sanabria | datorressa@unal.edu.co | [@DanielTorresS](https://github.com/usuario) |
-| Sharon Michel Lobo Vergara | slobo@unal.edu.co | [@LobitaSM]([https://github.com/usuario](https://github.com/Lobitha)) |
-| Fabian Stiven Abreo Cubides | fabreo@unal.edu.co | [@usuario](https://github.com/usuario) |
+| Sharon Michel Lobo Vergara | slobo@unal.edu.co | [@LobitaSM](https://github.com/Lobitha)) |
+| Fabian Stiven Abreo Cubides | fabreo@unal.edu.co | [@abreo12](https://github.com/abreo12) |
 
 ## 🎯 Objetivos
 
