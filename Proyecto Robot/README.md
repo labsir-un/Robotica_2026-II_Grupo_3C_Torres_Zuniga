@@ -330,7 +330,7 @@ Video pendiente de adjuntar.
 
 **Simulación en RobotStudio**
 
-[▶ Ver video de la simulación del robot](media/simulacion%20del%20robot.mp4)
+[▶ Ver video de la simulación del robot](https://github.com/labsir-un/Robotica_2026-II_Grupo_3C_Torres_Zuniga/blob/main/Proyecto%20Robot/media/simulacion%20del%20robot.mp4)
 
 **Dashboard de Node-RED (versión RW 6)**
 
