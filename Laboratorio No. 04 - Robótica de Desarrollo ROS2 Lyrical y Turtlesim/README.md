@@ -351,8 +351,7 @@ Los servicios no aparecen en el grafo porque no son flujos continuos de datos. L
 
 - Capturas de funcionamiento: [`media/img/`](media/img/) (control manual, figuras, iniciales, automática con líder-seguidor, `rqt_graph` y GIF).
 - Salidas de consola de los comandos de inspección y registros de los nodos: [`media/consola/`](media/consola/).
-- Video explicativo: https://youtu.be/zcEP0Oo6HGE
-
+- Video explicativo: https://youtu.be/xgoeCpzIFAY
 ## ✅ Conclusiones
 
 - ROS 2 organiza una aplicación como un grafo de nodos independientes que se comunican por tópicos (flujos continuos, publicador-suscriptor) y servicios (petición-respuesta). En este laboratorio los tópicos llevaron velocidades y poses, y los servicios las acciones puntuales: crear tortugas, mover el lápiz, teletransportar y limpiar.
