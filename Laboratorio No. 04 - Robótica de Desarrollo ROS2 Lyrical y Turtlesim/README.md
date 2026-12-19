@@ -351,7 +351,7 @@ Los servicios no aparecen en el grafo porque no son flujos continuos de datos. L
 
 - Capturas de funcionamiento: [`media/img/`](media/img/) (control manual, figuras, iniciales, automática con líder-seguidor, `rqt_graph` y GIF).
 - Salidas de consola de los comandos de inspección y registros de los nodos: [`media/consola/`](media/consola/).
-- Video explicativo: https://youtu.be/LcOEpgGwRr0
+- Video explicativo: https://youtu.be/zcEP0Oo6HGE
 
 ## ✅ Conclusiones
 
